@@ -1,0 +1,61 @@
+mode,affix_from,affix_to,n_pairs,consistency,accuracy,examples
+prefix,cth,oked,5,0.7399517297744751,0.2,cthor→okedor
+suffix,cho,edy,5,0.7366162538528442,0.0,
+prefix,ckh,oked,5,0.7331591248512268,0.4,"ckhar→okedar, ckham→okedam"
+suffix,edal,oiin,6,0.714926540851593,0.16666666666666666,qotedal→qotoiin
+suffix,chor,edy,6,0.7140597701072693,0.0,
+suffix,eed,oiin,5,0.7117079496383667,0.4,"sheed→shoiin, qoteed→qotoiin"
+prefix,okee,yt,5,0.7087002992630005,0.2,okeeody→ytody
+prefix,ched,cth,5,0.7065867185592651,0.0,
+suffix,cho,eedy,5,0.7027873992919922,0.0,
+prefix,lkee,ytch,5,0.6997668147087097,0.0,
+suffix,cho,eody,5,0.6963093876838684,0.2,otcho→oteody
+suffix,cho,eeey,5,0.6961369514465332,0.2,qotcho→qoteeey
+prefix,ch,oked,6,0.6947355270385742,0.5,"chaiin→okedaiin, chal→okedal, cham→okedam"
+suffix,an,edal,5,0.6929827928543091,0.2,otan→otedal
+prefix,chd,ckh,5,0.690585732460022,0.4,"chdor→ckhor, chdal→ckhal"
+prefix,ol,opch,5,0.6897891163825989,0.4,"oleedy→opcheedy, olal→opchal"
+prefix,cthe,pch,5,0.6893256306648254,0.2,ctheody→pchody
+suffix,edal,oly,5,0.6861687898635864,0.0,
+prefix,cthe,ytch,5,0.6858531832695007,0.2,ctheor→ytchor
+suffix,eal,oiin,5,0.6841267347335815,0.0,
+prefix,ched,ckh,5,0.6840437054634094,0.0,
+suffix,cho,eeo,5,0.682659924030304,0.2,otcho→oteeo
+prefix,okee,opch,5,0.6818431615829468,0.0,
+suffix,an,edar,5,0.6817896366119385,0.2,qokan→qokedar
+suffix,edar,oiin,5,0.6812114715576172,0.0,
+suffix,chor,eeo,5,0.68080735206604,0.2,okchor→okeeo
+suffix,an,edy,5,0.679660439491272,0.4,"chan→chedy, qokan→qokedy"
+suffix,chol,eeey,6,0.6791141629219055,0.3333333333333333,"qokchol→qokeeey, qotchol→qoteeey"
+suffix,ain,chor,7,0.6785168051719666,0.14285714285714285,qokain→qokchor
+suffix,cho,eey,5,0.6779273748397827,0.0,
+prefix,lo,sho,5,0.6741358041763306,0.0,
+prefix,okee,qot,5,0.672945499420166,0.4,"okeeol→qotol, okeeey→qotey"
+suffix,aiin,ed,6,0.6697518825531006,0.5,"qokaiin→qoked, qotaiin→qoted, dchaiin→dched"
+prefix,lke,olsh,5,0.6686916947364807,0.2,lkeey→olshey
+suffix,chor,eeol,5,0.668372392654419,0.0,
+suffix,eeo,oldy,5,0.6672838926315308,0.2,qokeeo→qokoldy
+suffix,air,cho,5,0.6668543815612793,0.4,"qokair→qokcho, qotair→qotcho"
+prefix,lkee,pch,5,0.6665869951248169,0.0,
+prefix,ar,cth,6,0.6662228107452393,0.0,
+suffix,chol,eeol,5,0.6653286814689636,0.2,qokchol→qokeeol
+prefix,kee,opch,5,0.6653090119361877,0.2,keeor→opchor
+suffix,aly,cho,5,0.6640897393226624,0.4,"qokaly→qokcho, qotaly→qotcho"
+prefix,kee,yk,5,0.6635953783988953,0.2,keeor→ykor
+suffix,edy,oiin,8,0.6635055541992188,0.125,qotedy→qotoiin
+suffix,chor,eedy,7,0.66270911693573,0.0,
+suffix,chol,eeo,5,0.660438597202301,0.0,
+suffix,eeey,shy,5,0.6597108840942383,0.0,
+prefix,opc,sc,5,0.6590748429298401,0.4,"opchedy→schedy, opchor→schor"
+prefix,chee,ytch,5,0.659035325050354,0.2,cheeor→ytchor
+prefix,al,qop,5,0.658682644367218,0.0,
+suffix,ain,cho,5,0.6583821177482605,0.0,
+prefix,kche,ytch,5,0.6568935513496399,0.2,kchedy→ytchdy
+prefix,ch,ched,6,0.6553893685340881,0.16666666666666666,chain→chedain
+prefix,chck,opc,5,0.6544243097305298,0.4,"chckhey→opchey, chckhy→opchy"
+suffix,chor,eey,6,0.6534669399261475,0.16666666666666666,okchor→okeey
+prefix,okee,pch,6,0.6533728241920471,0.16666666666666666,okeeody→pchody
+suffix,edy,om,6,0.6521785259246826,0.0,
+suffix,aiin,edal,6,0.6512347459793091,0.16666666666666666,otaiin→otedal
+suffix,air,chor,6,0.65105140209198,0.0,
+suffix,al,cho,5,0.6509060859680176,0.4,"qokal→qokcho, qotal→qotcho"

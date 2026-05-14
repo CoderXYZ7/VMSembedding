@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voynich MS · Analysis Portal</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+       background: #f4f6f8; color: #222; }
+
+/* ── sticky nav ── */
+#topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: #263238; color: #fff;
+  display: flex; align-items: center; gap: 16px;
+  padding: 10px 32px; flex-wrap: wrap;
+}
+#topbar .brand { font-weight: 700; font-size: 15px; white-space: nowrap; }
+#search-wrap { position: relative; flex: 0 0 260px; }
+#search {
+  width: 100%; padding: 6px 28px 6px 10px;
+  border: none; border-radius: 4px; font-size: 13px;
+  background: #37474f; color: #fff;
+}
+#search::placeholder { color: #90a4ae; }
+#search-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  cursor: pointer; color: #90a4ae; font-size: 16px; display: none;
+}
+.nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.nav-links a {
+  color: #90a4ae; text-decoration: none; font-size: 12px;
+  padding: 3px 8px; border-radius: 3px; white-space: nowrap;
+}
+.nav-links a:hover { background: #37474f; color: #fff; }
+
+/* ── hero ── */
+.hero { background: #263238; color: #fff; padding: 28px 36px 20px; }
+.hero h1 { font-size: 22px; margin-bottom: 6px; }
+.hero p  { color: #90a4ae; font-size: 14px; }
+
+/* ── sections ── */
+section.panel {
+  background: #fff; margin: 20px 36px;
+  padding: 20px 24px; border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+section.panel h2 {
+  font-size: 16px; color: #263238;
+  border-bottom: 2px solid #e0e0e0; padding-bottom: 6px; margin-bottom: 14px;
+}
+
+/* ── stat grids ── */
+.stat-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.stat { background: #e8f5e9; border-radius: 4px; padding: 10px 18px; min-width: 110px; }
+.stat b { display: block; font-size: 22px; color: #2e7d32; }
+.stat span { font-size: 12px; color: #555; }
+.quality { background: #e3f2fd; border-radius: 4px; padding: 10px 18px; min-width: 140px; }
+.quality b { display: block; font-size: 22px; color: #1565c0; }
+.quality span { font-size: 12px; color: #555; }
+
+/* ── tables ── */
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { background: #eceff1; text-align: left; padding: 6px 10px; font-weight: 600; }
+td { padding: 5px 10px; border-bottom: 1px solid #f0f0f0; }
+tr:hover td { background: #fafafa; }
+
+/* ── category section headings ── */
+.cat-section { margin: 24px 36px 0; }
+.cat-section h2 {
+  font-size: 18px; font-weight: 700; margin-bottom: 4px;
+  padding-left: 12px;
+}
+
+/* ── card grid ── */
+.card-grid { display: grid; gap: 12px;
+             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.viz-card {
+  background: #fff; border: 1px solid #e0e0e0; border-radius: 6px;
+  padding: 12px 16px; border-left: 4px solid #ccc;
+  transition: box-shadow .15s;
+}
+.viz-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+.viz-card a {
+  color: #1565c0; text-decoration: none; font-weight: 600;
+  font-size: 14px; display: block; margin-bottom: 5px;
+}
+.viz-card a:hover { text-decoration: underline; }
+.viz-card .desc { font-size: 12px; color: #555; line-height: 1.5; }
+.viz-card .badge {
+  display: inline-block; font-size: 10px; padding: 1px 6px;
+  border-radius: 10px; margin-top: 7px; color: #fff; font-weight: 600;
+}
+.viz-card.missing { opacity: .45; pointer-events: none; }
+.viz-card.missing a { color: #999; }
+
+/* ── no-results ── */
+#no-results {
+  display: none; text-align: center; padding: 48px; color: #999; font-size: 15px;
+}
+
+/* ── footer ── */
+footer {
+  text-align: center; padding: 24px; font-size: 12px; color: #aaa; margin-top: 20px;
+}
+.note { font-size: 12px; color: #888; margin-top: 10px; }
+
+@media (max-width: 600px) {
+  section.panel, .cat-section { margin: 12px 12px; }
+  .hero { padding: 20px 16px; }
+  #topbar { padding: 8px 12px; }
+}
+</style>
+</head>
+<body>
+
+
+<div id="topbar">
+  <span class="brand">Voynich MS · Analysis Portal</span>
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Search analyses…" autocomplete="off">
+    <span id="search-clear">&#x2715;</span>
+  </div>
+  <nav class="nav-links"><a href="#embeddings-semantic-space">Embeddings & Semantic Space</a><a href="#morphology-word-structure">Morphology & Word Structure</a><a href="#bigrams-co-occurrence-context">Bigrams, Co-occurrence & Context</a><a href="#lexical-statistics-frequency">Lexical Statistics & Frequency</a><a href="#lines-document-structure">Lines & Document Structure</a><a href="#sequence-topic-models">Sequence & Topic Models</a><a href="#word-fingerprints">Word Fingerprints</a></nav>
+</div>
+
+
+<div class="hero">
+  <h1>Voynich Manuscript · Analysis Portal</h1>
+  <p>31,773 tokens &nbsp;·&nbsp; 1,414 word types &nbsp;·&nbsp;
+     4183 lines &nbsp;·&nbsp;
+     183 folios &nbsp;·&nbsp;
+     7 sections</p>
+</div>
+
+<section class="panel" id="corpus-stats">
+  <h2>Corpus statistics</h2>
+  <div class="stat-grid">
+    <div class="stat"><b>31,773</b><span>total tokens</span></div>
+    <div class="stat"><b>1,414</b><span>unique word types</span></div>
+    <div class="stat"><b>4183</b><span>lines</span></div>
+    <div class="stat"><b>183</b><span>folios</span></div>
+    <div class="stat"><b>7</b><span>sections</span></div>
+    <div class="stat"><b>0.045</b><span>type/token ratio</span></div>
+  </div>
+  <p class="note">Stars 11,411  ·  Herbal 10,738  ·  Balneological 6,359  ·  Unknown 1,292  ·  Text-only 1,113  ·  Cosmological 476  ·  Zodiac 384</p>
+</section>
+
+<section class="panel" id="embedding-quality">
+  <h2>Embedding quality — section separation (silhouette score)</h2>
+  <div class="stat-grid">
+    <div class="quality"><b>word2vec</b><span>64d skip-gram, window=5</span></div>
+    <div class="quality"><b>FastText</b><span>char n-gram, 64d</span></div>
+  </div>
+  <p class="note">Silhouette score ∈ [–1, 1]. Negative values are expected when sections overlap
+  in embedding space. Run <code>make embed</code> then <code>python3 portal.py</code>
+  to refresh after re-embedding.</p>
+</section>
+
+<section class="panel" id="top-words">
+  <h2>Top 10 most frequent words</h2>
+  <table><thead><tr>
+    <th>Word</th><th>Freq</th><th>Section</th><th>Initial%</th>
+    <th>Ctx entropy</th><th>Next entropy</th><th>Prev entropy</th>
+  </tr></thead><tbody><tr><td>daiin</td><td>744</td><td>Herbal</td><td>17.5%</td><td>9.32</td><td>8.09</td><td>7.99</td></tr>
+<tr><td>chedy</td><td>465</td><td>Stars</td><td>1.3%</td><td>8.59</td><td>7.22</td><td>7.18</td></tr>
+<tr><td>ol</td><td>457</td><td>Balneological</td><td>6.3%</td><td>8.65</td><td>7.08</td><td>7.61</td></tr>
+<tr><td>shedy</td><td>403</td><td>Balneological</td><td>1.5%</td><td>8.60</td><td>6.93</td><td>7.12</td></tr>
+<tr><td>aiin</td><td>362</td><td>Stars</td><td>0.0%</td><td>9.03</td><td>7.56</td><td>6.75</td></tr>
+<tr><td>chol</td><td>351</td><td>Herbal</td><td>4.8%</td><td>8.65</td><td>6.97</td><td>7.35</td></tr>
+<tr><td>chey</td><td>308</td><td>Stars</td><td>1.3%</td><td>8.60</td><td>7.25</td><td>7.16</td></tr>
+<tr><td>qokeedy</td><td>300</td><td>Balneological</td><td>10.7%</td><td>8.18</td><td>6.89</td><td>6.45</td></tr>
+<tr><td>qokeey</td><td>283</td><td>Stars</td><td>10.2%</td><td>8.41</td><td>7.01</td><td>6.67</td></tr>
+<tr><td>or</td><td>283</td><td>Herbal</td><td>9.9%</td><td>8.78</td><td>6.49</td><td>7.31</td></tr>
+</tbody></table>
+</section>
+
+<section class="panel" id="function-words">
+  <h2>Function-word candidates (high line-initial rate + high context entropy)</h2>
+  <table><thead><tr>
+    <th>Word</th><th>Freq</th><th>Initial%</th><th>Context entropy</th><th>Section</th>
+  </tr></thead><tbody><tr><td>sor</td><td>47</td><td>70.2%</td><td>7.20</td><td>Balneological</td></tr>
+<tr><td>tol</td><td>38</td><td>57.9%</td><td>7.25</td><td>Herbal</td></tr>
+<tr><td>sol</td><td>64</td><td>56.2%</td><td>7.30</td><td>Balneological</td></tr>
+<tr><td>sain</td><td>61</td><td>50.8%</td><td>7.31</td><td>Stars</td></tr>
+<tr><td>saiin</td><td>125</td><td>42.4%</td><td>8.19</td><td>Stars</td></tr>
+<tr><td>sar</td><td>63</td><td>38.1%</td><td>7.57</td><td>Stars</td></tr>
+<tr><td>qotchy</td><td>61</td><td>31.1%</td><td>7.30</td><td>Herbal</td></tr>
+<tr><td>dor</td><td>65</td><td>30.8%</td><td>7.47</td><td>Herbal</td></tr>
+</tbody></table>
+  <p class="note">High initial fraction = often starts a line (grammatical role?).
+  High context entropy = appears in many different contexts.</p>
+</section>
+
+<section class="panel" id="pmi-collocations">
+  <h2>Top PMI collocations (adjacent words, count ≥ 5)</h2>
+  <table><thead><tr>
+    <th>Word 1</th><th>Word 2</th><th>NPMI</th><th>Count</th><th>Section</th>
+  </tr></thead><tbody><tr><td>orshy</td><td>poror</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>opod</td><td>sheetchy</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>oc</td><td>theody</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>cheefy</td><td>pykeor</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>checthdy</td><td>qotedl</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>checthdy</td><td>qokeeodor</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>dalydal</td><td>toror</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>sheotam</td><td>shet</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>okeodain</td><td>shet</td><td>0.899</td><td>1</td><td></td></tr>
+<tr><td>chpchey</td><td>chpchol</td><td>0.899</td><td>1</td><td></td></tr>
+</tbody></table>
+</section>
+
+<section class="panel" id="word-families">
+  <h2>Top morphological word families (FastText, threshold 0.85)</h2>
+  <table><thead><tr>
+    <th>Family core</th><th>Members</th><th>Top members</th>
+  </tr></thead><tbody><tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+<tr><td>ched</td><td>27</td><td style='font-size:11px'></td></tr>
+</tbody></table>
+</section>
+
+<h2 style="text-align:center;margin:32px 36px 8px;font-size:20px;color:#263238;">Analysis Library</h2>
+
+<div class="cat-section" id="embeddings-semantic-space">
+  <h2 style="border-left:4px solid #1565c0;padding-left:12px">Embeddings & Semantic Space</h2>
+  <div class="card-grid" style="margin-top:12px">
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="voynich_embeddings.html" target="_blank">Word embedding scatter</a>
+  <div class="desc">Interactive UMAP 2D projection of 64-dimensional word2vec embeddings. Seven coloring modes: section, frequency, prefix, suffix, HMM state, context entropy, and word length. Hover any point to see the word and its nearest neighbours.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="folio_embeddings.html" target="_blank">Folio embeddings</a>
+  <div class="desc">Per-folio mean-pooled word2vec embeddings projected to 2D via UMAP. Shows whether pages that share content also cluster in semantic space, and reveals the manuscript's large-scale thematic structure folio by folio.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="voynich_3d.html" target="_blank">3D embedding scatter</a>
+  <div class="desc">UMAP 3D reduction of word2vec embeddings. Rotate freely; colour by section, frequency, prefix, or HMM state. Useful for spotting clusters that flatten out in 2D projections.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="embed_stability.html" target="_blank">Embedding stability</a>
+  <div class="desc">Bootstrap reliability of the word2vec model: 15 independent training runs with different random seeds, K=10 neighbour Jaccard measured across runs. High-Jaccard words have stable neighbourhoods regardless of seed.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="ppmi_vectors.html" target="_blank">PPMI distributional vectors</a>
+  <div class="desc">Classical NLP baseline: Positive PMI co-occurrence matrix (window=5) factorised via truncated SVD (d=50). Compares PPMI vs word2vec via neighbour Jaccard and pairwise cosine correlation. Mean Jaccard ≈ 0.128 — the two methods agree on ~1 in 8 neighbours.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="sif_embeddings.html" target="_blank">SIF line embeddings</a>
+  <div class="desc">Smooth Inverse Frequency weighted sentence vectors with principal-component removal (Arora et al. 2017). Compares SIF vs mean-pool for line-level similarity and section separation.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="folio_drift.html" target="_blank">Folio semantic trajectory</a>
+  <div class="desc">PCA 2D of per-folio mean embeddings ordered along the manuscript. Reveals whether semantic content drifts smoothly or jumps abruptly as you page through the manuscript.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="folio_similarity_matrix.html" target="_blank">Folio similarity matrix</a>
+  <div class="desc">Pairwise cosine similarity of SIF folio vectors, Ward-clustered. Same-section mean = 0.152, cross-section mean = −0.142, confirming strong section-level coherence.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="nn_graph.html" target="_blank">Nearest-neighbour graph</a>
+  <div class="desc">K=4 nearest-neighbour graph for the top-200 words computed in the full 64-dimensional embedding space (not in the projected 2D). Edges connect words that are genuinely close in high-dimensional space.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="similarity_matrix.html" target="_blank">Similarity matrix</a>
+  <div class="desc">Pairwise cosine similarity heatmap for the top-N most frequent words, hierarchically clustered. A quick way to see which words are semantically interchangeable.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+<div class="viz-card" style="border-left-color:#1565c0">
+  <a href="semantic_fields.html" target="_blank">Semantic field dendrogram</a>
+  <div class="desc">Ward hierarchical clustering of the top-200 words with cosine distance, shown as a dendrogram and flat K=12 clusters. Identifies coherent semantic fields within the vocabulary.</div>
+  <span class="badge" style="background:#1565c0">Embeddings & Semantic Space</span>
+</div>
+  </div>
+</div>
+
+
+<div class="cat-section" id="morphology-word-structure">
+  <h2 style="border-left:4px solid #2e7d32;padding-left:12px">Morphology & Word Structure</h2>
+  <div class="card-grid" style="margin-top:12px">
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="word_families.html" target="_blank">Morphological word families</a>
+  <div class="desc">FastText character-ngram embeddings cluster words that share surface form. Treemap shows families (ke*, cho*, ched*, …) and their members. Suggests agglutinative-like prefix/suffix morphology.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="morpheme_inventory.html" target="_blank">Morpheme inventory</a>
+  <div class="desc">EVA morpheme candidates discovered via character n-gram log-odds segmentation. Shows which sub-word units recur with above-chance frequency and where they tend to appear within words.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="affix_entropy.html" target="_blank">Affix continuation entropy</a>
+  <div class="desc">Trie-based analysis of prefix and suffix continuation entropy (H). Low H means the same sequence always continues the same way — rc/ts/lc have H=0, confirming they are EVA digraphs, not free morphemes.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="paradigm_finder.html" target="_blank">Morphological paradigms</a>
+  <div class="desc">Detects suffix/prefix substitution groups via embedding vector offsets (analogous to word2vec analogy tasks). Shows how consistent the offset is across the paradigm, and the analogy accuracy.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="prefix_suffix_matrix.html" target="_blank">Prefix × suffix PMI matrix</a>
+  <div class="desc">2-character prefix × suffix heatmap weighted by Pointwise Mutual Information. The ai+in pair is the most frequent (PMI=2.09, freq=470), revealing which endings follow which beginnings non-randomly.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="cv_skeleton.html" target="_blank">CV skeleton analysis</a>
+  <div class="desc">Consonant/Vowel skeleton of every word in the EVA transcription. Corpus V-fraction = 0.456; CCVCV is the most frequent skeleton template. Shows phonotactic shape constraints on word form.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="char_ngrams.html" target="_blank">Character n-gram analysis</a>
+  <div class="desc">EVA character bigram transition matrix plus log-odds surprise heatmap. Reveals which character pairs are over- or under-represented relative to a unigram baseline — the building blocks of Voynich phonotactics.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="phonotactics.html" target="_blank">EVA phonotactics</a>
+  <div class="desc">Positional character bias, trigram log-odds, bigram transitions, and CV-shape templates. Shows which characters are strongly position-biased (line-initial, word-initial, word-final) and which are free.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="char_position_entropy.html" target="_blank">Character position entropy</a>
+  <div class="desc">Per-slot Shannon entropy of EVA characters across all words. Early positions are highly constrained (low H); late positions are more varied. Quantifies where within a word structure is most predictable.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#2e7d32">
+  <a href="word_length_profile.html" target="_blank">Word-length profile</a>
+  <div class="desc">Word length distribution by section, line position, and folio. Includes character-type composition (vowel vs consonant fraction) and the folio trend in mean word length across the manuscript.</div>
+  <span class="badge" style="background:#2e7d32">Morphology & Word Structure</span>
+</div>
+  </div>
+</div>
+
+
+<div class="cat-section" id="bigrams-co-occurrence-context">
+  <h2 style="border-left:4px solid #6a1b9a;padding-left:12px">Bigrams, Co-occurrence & Context</h2>
+  <div class="card-grid" style="margin-top:12px">
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="bigrams_heatmap.html" target="_blank">Bigram heatmap</a>
+  <div class="desc">Frequency heatmap of top-prefix × top-suffix word pairs. Shows which word combinations appear more or less often than chance, making systematic formulaic phrases visible at a glance.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="bigrams_network.html" target="_blank">Bigram network</a>
+  <div class="desc">Force-directed graph where nodes are words and edges are frequent adjacent pairs. Edge weight encodes bigram count; community structure reveals clusters of words that chain together.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="pmi_heatmap.html" target="_blank">NPMI heatmap</a>
+  <div class="desc">Normalized Pointwise Mutual Information for the top-40 most frequent words. NPMI ∈ [−1, 1]; strong positive values identify reliable collocations that co-occur more than chance predicts.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="positional_bigrams.html" target="_blank">Positional bigrams</a>
+  <div class="desc">G² log-likelihood enrichment of word bigrams split by line zone (beginning / middle / end). Shows which word pairs are specific to particular positions in a line rather than occurring uniformly.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="context_profile.html" target="_blank">Context profile heatmap</a>
+  <div class="desc">Left and right conditional context probabilities for the top-40 words: P(context | word) shown as a heatmap. Reveals which words have stereotyped neighbours and which appear in diverse surroundings.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="context_asymmetry.html" target="_blank">Left-right context asymmetry</a>
+  <div class="desc">Asymmetry score A = H_left − H_right per word. A >> 0 means many possible predecessors but few successors ('closer'); A << 0 means the opposite ('opener'). dshedy/pol have H_left = 0: only one possible predecessor.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="cooccurrence_network.html" target="_blank">Co-occurrence network</a>
+  <div class="desc">Word co-occurrence graph with window=3 and greedy community detection. Louvain communities map loosely onto manuscript sections, suggesting section-specific vocabulary clusters.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="word_network_centrality.html" target="_blank">Word network centrality</a>
+  <div class="desc">Co-occurrence graph (254 nodes, 4471 edges) with three Louvain communities. daiin has the highest PageRank. Betweenness and degree centrality reveal structural hubs vs peripheral words.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+<div class="viz-card" style="border-left-color:#6a1b9a">
+  <a href="word_transition.html" target="_blank">Word transition network</a>
+  <div class="desc">Directed graph of transition probabilities P(B|A) for the top-120 words, laid out with a spring algorithm. Thick edges are high-probability transitions; shows the most predictable word sequences.</div>
+  <span class="badge" style="background:#6a1b9a">Bigrams, Co-occurrence & Context</span>
+</div>
+  </div>
+</div>
+
+
+<div class="cat-section" id="lexical-statistics-frequency">
+  <h2 style="border-left:4px solid #e65100;padding-left:12px">Lexical Statistics & Frequency</h2>
+  <div class="card-grid" style="margin-top:12px">
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="hapax_analysis.html" target="_blank">Hapax & Zipf analysis</a>
+  <div class="desc">Zipf and Heap's law fits for the Voynich vocabulary. Shows the hapax legomena ratio by section and breaks the vocabulary into frequency tiers (hapax, rare, medium, frequent, very frequent).</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="zipf_analysis.html" target="_blank">Zipf / power-law analysis</a>
+  <div class="desc">Maximum-likelihood Zipf exponent α = 1.837 (Clauset 2009 method). Mandelbrot extension fit; Heaps β = 0.760; 68.5% hapax rate. Compares Voynich to natural-language baselines.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="word_burstiness.html" target="_blank">Word burstiness</a>
+  <div class="desc">Goh-Barabási burstiness B = (σ−μ)/(σ+μ) and memory coefficient M for inter-occurrence intervals. cthy is the most bursty word (B=0.61), meaning it appears in concentrated bursts rather than uniformly.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="vocab_drift.html" target="_blank">Vocabulary drift</a>
+  <div class="desc">Word frequency tracked across sliding folio windows. Shows which words rise and fall in usage across the manuscript — a proxy for topic drift or scribal variation over time.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="folio_richness.html" target="_blank">Folio vocabulary richness</a>
+  <div class="desc">Per-folio type-token ratio (TTR), MSTTR-50, hapax rate, Shannon entropy, and Yule's K across all 182 folios. Maps where the manuscript is lexically dense vs repetitive.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="section_vocab.html" target="_blank">Section-distinctive vocabulary</a>
+  <div class="desc">TF-IDF-style heatmap of words by section. High values mean the word is characteristic of that section relative to the rest of the corpus. Reveals the section-specific lexicon of each part of the manuscript.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="section_distance.html" target="_blank">Section distance matrix</a>
+  <div class="desc">Pairwise section distances computed six ways: embedding cosine, vocabulary Jaccard, KL divergence, Jensen-Shannon divergence, frequency correlation, and bigram overlap. Shows which sections are most similar and most different.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="cross_section.html" target="_blank">Cross-section word borrowing</a>
+  <div class="desc">Chi² exclusivity scores, TF-IDF distinctiveness, vocabulary overlap heatmap, and 'border words' — words that appear in exactly two sections. Quantifies how isolated each section's vocabulary is.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="word_roles.html" target="_blank">Word role profiling</a>
+  <div class="desc">GMM functional role clustering on distributional statistics (frequency, entropy, initial rate, asymmetry). BIC selects the number of clusters. Groups words into functional roles without supervision.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="function_words.html" target="_blank">Function-word scatter</a>
+  <div class="desc">Scatter of initial fraction (how often a word starts a line) vs context entropy (how varied its neighbours are). High-initial + high-entropy words are function-word candidates: sol, sain, saiin, y.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+<div class="viz-card" style="border-left-color:#e65100">
+  <a href="entropy_scatter.html" target="_blank">Directional entropy scatter</a>
+  <div class="desc">Previous-context entropy vs next-context entropy per word. Words above the diagonal are more predictable from what follows than from what precedes, and vice versa — revealing asymmetric positional constraints.</div>
+  <span class="badge" style="background:#e65100">Lexical Statistics & Frequency</span>
+</div>
+  </div>
+</div>
+
+
+<div class="cat-section" id="lines-document-structure">
+  <h2 style="border-left:4px solid #00838f;padding-left:12px">Lines & Document Structure</h2>
+  <div class="card-grid" style="margin-top:12px">
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="line_structure.html" target="_blank">Line structure analysis</a>
+  <div class="desc">First and last word distributions, line-length histograms, and section-by-section comparison. Shows that line-initial and line-final lexicons are almost completely disjoint (Jaccard ≈ 0).</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="line_entropy.html" target="_blank">Line-level entropy</a>
+  <div class="desc">Per-slot Shannon entropy, adjacent line Jaccard (2.79× random baseline), repetition rate, and first-word PMI. Quantifies how formulaic lines are relative to a random shuffled baseline.</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="line_clusters.html" target="_blank">Line embedding clusters</a>
+  <div class="desc">Mean-pooled line embeddings projected to 2D via UMAP, then clustered with KMeans K=7. Section recovery NMI = 0.222 — embeddings partially but not fully capture section identity at the line level.</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="line_similarity.html" target="_blank">Near-duplicate line detection</a>
+  <div class="desc">Detects 448 near-duplicate line pairs (336 cross-folio) and 40 exact copy 'formula' lines. Shows which formulaic sequences recur across the manuscript and where they appear.</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="lm_perplexity.html" target="_blank">Bigram LM perplexity</a>
+  <div class="desc">Kneser-Ney smoothed bigram language model perplexity per line. Identifies the most and least 'typical' lines in each section. Balneological section has the highest per-line surprise.</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="surprisal_map.html" target="_blank">Bigram surprisal map</a>
+  <div class="desc">Per-token surprisal −log₂ P(w|w_{t−1}) aggregated to line and folio level. Balneological highest mean S = 6.14 bits; Zodiac lowest S = 5.20 bits. Shows the 10-line rolling surprisal trajectory.</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="entropy_rate.html" target="_blank">Block entropy rate</a>
+  <div class="desc">Block entropy H(n) for n = 1..5 words. The estimated entropy rate h(4) ≈ 0.009 bits — Voynich word sequences are nearly deterministic at the 4-word scale, far below natural language.</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="changepoint.html" target="_blank">Folio change-point detection</a>
+  <div class="desc">Sliding-window Maximum Mean Discrepancy (MMD) and CUSUM on folio embeddings. The top detected shift is at folio f11r (Stars→Herbal transition, MMD = 0.498). Identifies abrupt semantic breaks.</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+<div class="viz-card" style="border-left-color:#00838f">
+  <a href="line_position_words.html" target="_blank">Line-position word analysis</a>
+  <div class="desc">G² slot affinity for words at each line position. Initial and final lexicons are completely disjoint (Jaccard = 0.000). -am words are strongly line-final; qo- words are strongly line-initial.</div>
+  <span class="badge" style="background:#00838f">Lines & Document Structure</span>
+</div>
+  </div>
+</div>
+
+
+<div class="cat-section" id="sequence-topic-models">
+  <h2 style="border-left:4px solid #880e4f;padding-left:12px">Sequence & Topic Models</h2>
+  <div class="card-grid" style="margin-top:12px">
+<div class="viz-card" style="border-left-color:#880e4f">
+  <a href="hmm_states.html" target="_blank">HMM latent states</a>
+  <div class="desc">Unsupervised Baum-Welch Hidden Markov Model with K=6 latent states trained on word sequences. States loosely correspond to POS-like roles. Words coloured by Viterbi-decoded state on UMAP scatter.</div>
+  <span class="badge" style="background:#880e4f">Sequence & Topic Models</span>
+</div>
+<div class="viz-card" style="border-left-color:#880e4f">
+  <a href="topic_model.html" target="_blank">NMF topic model (K=8)</a>
+  <div class="desc">Non-negative Matrix Factorisation on word×line TF-IDF matrix. Nine-panel dashboard: topic word loadings, per-line mixture heatmap, section alignment, and topic co-occurrence network.</div>
+  <span class="badge" style="background:#880e4f">Sequence & Topic Models</span>
+</div>
+<div class="viz-card" style="border-left-color:#880e4f">
+  <a href="word_sequence_model.html" target="_blank">Word sequence model</a>
+  <div class="desc">Successor entropy, high-PMI bigrams, boundary-zone constraints, and per-section bigram Jaccard. Maps which parts of word sequences are tightly constrained vs open.</div>
+  <span class="badge" style="background:#880e4f">Sequence & Topic Models</span>
+</div>
+<div class="viz-card" style="border-left-color:#880e4f">
+  <a href="cluster_purity.html" target="_blank">Cluster purity analysis</a>
+  <div class="desc">ARI and NMI of KMeans clusters vs section, HMM state, prefix, and word-length labels. Tells you how much of the embedding geometry is explained by each categorical label.</div>
+  <span class="badge" style="background:#880e4f">Sequence & Topic Models</span>
+</div>
+  </div>
+</div>
+
+
+<div class="cat-section" id="word-fingerprints">
+  <h2 style="border-left:4px solid #f57f17;padding-left:12px">Word Fingerprints</h2>
+  <div class="card-grid" style="margin-top:12px">
+<div class="viz-card" style="border-left-color:#f57f17">
+  <a href="word_fingerprint_daiin.html" target="_blank">Word fingerprint: daiin</a>
+  <div class="desc">Multi-signal fingerprint card for 'daiin' (most frequent word, 744 occurrences). Shows embedding neighbourhood, context profile, positional bias, PMI collocations, and section distribution.</div>
+  <span class="badge" style="background:#f57f17">Word Fingerprints</span>
+</div>
+<div class="viz-card" style="border-left-color:#f57f17">
+  <a href="word_fingerprint_chedy.html" target="_blank">Word fingerprint: chedy</a>
+  <div class="desc">Multi-signal fingerprint card for 'chedy' (465 occurrences, Stars section). Same six-panel format as daiin fingerprint.</div>
+  <span class="badge" style="background:#f57f17">Word Fingerprints</span>
+</div>
+<div class="viz-card" style="border-left-color:#f57f17">
+  <a href="word_fingerprint_ol.html" target="_blank">Word fingerprint: ol</a>
+  <div class="desc">Multi-signal fingerprint card for 'ol' (457 occurrences, Balneological section). Same six-panel format.</div>
+  <span class="badge" style="background:#f57f17">Word Fingerprints</span>
+</div>
+  </div>
+</div>
+
+
+<div id="no-results">No analyses match your search.</div>
+<footer>Generated 2026-05-14 · python3 portal.py · <a href="Makefile">Makefile</a></footer>
+<script>
+(function () {
+  const inp   = document.getElementById('search');
+  const clr   = document.getElementById('search-clear');
+  const noRes = document.getElementById('no-results');
+
+  function filter() {
+    const q = inp.value.trim().toLowerCase();
+    clr.style.display = q ? 'block' : 'none';
+    let anyVisible = false;
+    document.querySelectorAll('.cat-section').forEach(sec => {
+      let secVisible = false;
+      sec.querySelectorAll('.viz-card').forEach(card => {
+        const text = card.textContent.toLowerCase();
+        const show = !q || text.includes(q);
+        card.style.display = show ? '' : 'none';
+        if (show) secVisible = true;
+      });
+      sec.style.display = secVisible ? '' : 'none';
+      if (secVisible) anyVisible = true;
+    });
+    noRes.style.display = anyVisible ? 'none' : 'block';
+  }
+
+  inp.addEventListener('input', filter);
+  clr.addEventListener('click', () => { inp.value = ''; filter(); inp.focus(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { inp.value = ''; filter(); }
+  });
+})();
+</script>
+</body></html>
